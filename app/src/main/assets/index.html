@@ -159,6 +159,45 @@
   .fin-bar i{display:block;height:100%;background:linear-gradient(90deg,#8a8a8a,#fff);border-radius:99px}
   .fin-bar i.dim{background:linear-gradient(90deg,#3d3d3d,#6f6f6f)}
   .home-foot{text-align:center;color:var(--dim);font-size:9.5px;letter-spacing:3px;text-transform:uppercase;margin:30px 0 6px}
+
+  /* ===== v1.2 design system polish (all screens) ===== */
+  body{line-height:1.45}
+  header{background:rgba(0,0,0,.88);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.12)}
+  main{padding:18px 16px 8px}
+  .hero{border-radius:22px;border-color:#303030;box-shadow:0 18px 40px rgba(0,0,0,.55)}
+  .card,.item,form.card{background:linear-gradient(165deg,#171717,#0b0b0b);border:1px solid #2c2c2c;border-radius:19px}
+  .card{padding:17px 16px}
+  .item{padding:16px;margin-bottom:11px}
+  .card .value{font-size:31px}
+  .metrics{gap:7px}
+  .metrics div{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.07);border-radius:13px;padding:10px 2px}
+  .badge{border-radius:999px}
+  .chips{gap:9px;padding-bottom:8px}
+  .chip{border-radius:999px;padding:11px 18px;background:#141414}
+  input,select,textarea{background:#101010;border:1px solid #303030;border-radius:13px;padding:13px 14px}
+  input:focus,select:focus,textarea:focus{border-color:#fff;background:#000}
+  label{margin:13px 0 6px}
+  .btn{border-radius:14px;padding:15px}
+  .btn.ghost{border-color:#3a3a3a}
+  .del{border-radius:10px}
+  .status{border-radius:999px;padding:8px 15px}
+  .empty{border-radius:19px;background:linear-gradient(165deg,#141414,#0a0a0a);padding:30px 18px}
+  .seg{border-radius:15px;overflow:hidden;border-color:#303030}
+  .seg button{padding:14px}
+  .auth-error{border-radius:14px}
+  nav{background:rgba(5,5,5,.94);backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.12);padding:9px 4px calc(9px + env(safe-area-inset-bottom))}
+  nav button{border-radius:12px;padding:6px 0 5px}
+  nav button.on{background:#fff;color:#000}
+  .toast{border-radius:999px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+  .hist-row{padding:7px 0}
+  /* update dialog */
+  .update-overlay{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+  .update-sheet{width:100%;max-width:560px;background:linear-gradient(165deg,#1c1c1c,#070707);border:1px solid #3a3a3a;border-radius:24px;padding:24px 20px 18px;box-shadow:0 30px 70px rgba(0,0,0,.7);position:relative;overflow:hidden}
+  .update-sheet:before{content:"";position:absolute;right:-36px;top:-30px;width:90px;height:160px;background:rgba(255,255,255,.08);transform:rotate(24deg)}
+  .update-mark{width:54px;height:54px;background:#fff;color:#000;font-size:36px;font-weight:900;display:flex;align-items:center;justify-content:center;clip-path:polygon(28% 0,100% 0,72% 100%,0 100%);margin-bottom:15px;position:relative;z-index:1}
+  .update-title{font-size:23px;font-weight:900;position:relative;z-index:1}
+  .update-sub{color:var(--muted);font-size:13.5px;line-height:1.65;margin-top:8px;position:relative;z-index:1;white-space:pre-line}
+  .update-ver{display:inline-block;margin-top:13px;border:1px solid #444;border-radius:999px;padding:6px 12px;font-size:11px;font-weight:900;letter-spacing:1.4px;text-transform:uppercase;position:relative;z-index:1}
 </style>
 </head>
 <body>
@@ -169,6 +208,7 @@
 <main id="view"></main>
 <nav id="nav"></nav>
 <div class="toast" id="toast"></div>
+<div id="update-root"></div>
 
 <script>
 "use strict";
@@ -181,18 +221,72 @@ var PLATFORMS=[
 var LEGACY_KEY="slash_agency_v1";
 var ACCOUNTS_KEY="slash_accounts_v1";
 var SESSION_KEY="slash_session_v1";
-function blank(){return{team:[{name:"",sector:""},{name:"",sector:""},{name:"",sector:""}],accounts:[],metrics:[],clients:[],tasks:[],content:[],finance:[]};}
+function blank(){return{schema:2,team:[{name:"",sector:""},{name:"",sector:""},{name:"",sector:""}],accounts:[],metrics:[],clients:[],tasks:[],content:[],finance:[]};}
+function str(v){return v==null?"":String(v);}
+function pick(v,allowed,fallback){return allowed.indexOf(v)>-1?v:fallback;}
+function cleanRows(rows,fn){
+  if(!Array.isArray(rows))return[];
+  var out=[];
+  rows.forEach(function(r){
+    if(!r||typeof r!=="object"||Array.isArray(r))return;
+    var row=fn(r);
+    if(row)out.push(row);
+  });
+  return out;
+}
+/* Robust load/migration: any older or partially damaged saved state is
+   repaired to a valid shape instead of breaking the app or losing rows. */
 function normalizeState(x){
-  if(!x||typeof x!=="object")x=blank();
-  if(!Array.isArray(x.team)||x.team.length!==3)x.team=blank().team;
-  ["accounts","metrics","clients","tasks","content","finance"].forEach(function(k){if(!Array.isArray(x[k]))x[k]=[];});
+  if(!x||typeof x!=="object"||Array.isArray(x))x=blank();
+  var team=Array.isArray(x.team)?x.team:[];
+  x.team=[0,1,2].map(function(i){
+    var m=team[i]&&typeof team[i]==="object"?team[i]:{};
+    return{name:str(m.name),sector:str(m.sector)};
+  });
+  var platIds=PLATFORMS.map(function(p){return p.id;});
+  x.accounts=cleanRows(x.accounts,function(a){
+    return{id:str(a.id)||uid(),platform:pick(a.platform,platIds,"facebook"),
+      name:str(a.name)||"Account",handle:str(a.handle)};
+  });
+  var accIds={};x.accounts.forEach(function(a){accIds[a.id]=true;});
+  x.metrics=cleanRows(x.metrics,function(m){
+    if(!accIds[str(m.accountId)])return null;
+    return{id:str(m.id)||uid(),accountId:str(m.accountId),date:str(m.date)||today(),
+      views:Math.max(0,num(m.views)),likes:Math.max(0,num(m.likes)),
+      comments:Math.max(0,num(m.comments)),shares:Math.max(0,num(m.shares)),
+      audience:Math.max(0,num(m.audience))};
+  });
+  x.clients=cleanRows(x.clients,function(c){
+    return{id:str(c.id)||uid(),name:str(c.name)||"Client",contact:str(c.contact),
+      platform:pick(c.platform,platIds,"facebook"),monthly:Math.max(0,num(c.monthly)),
+      package:str(c.package),status:pick(c.status,["Active","Paused","Completed"],"Active")};
+  });
+  x.tasks=cleanRows(x.tasks,function(t){
+    var asg=Math.round(num(t.assignee));if(asg<0||asg>2)asg=0;
+    return{id:str(t.id)||uid(),title:str(t.title)||"Task",client:str(t.client),
+      assignee:asg,due:str(t.due),status:pick(t.status,["To Do","In Progress","Done"],"To Do")};
+  });
+  x.content=cleanRows(x.content,function(c){
+    return{id:str(c.id)||uid(),title:str(c.title)||"Content",client:str(c.client),
+      platform:pick(c.platform,platIds,"facebook"),date:str(c.date),
+      status:pick(c.status,["Idea","In Production","Scheduled","Published"],"Idea")};
+  });
+  x.finance=cleanRows(x.finance,function(f){
+    return{id:str(f.id)||uid(),type:pick(f.type,["income","expense","pending"],"income"),
+      title:str(f.title)||"Entry",amount:Math.max(0,num(f.amount)),date:str(f.date)};
+  });
+  x.schema=2;
   return x;
 }
 var S=blank();
 var currentUser=null;
 var ui={tab:"home",platform:"facebook",work:"tasks",authMode:"signup",authError:""};
 
-function save(){if(currentUser)localStorage.setItem(dataKey(currentUser.id),JSON.stringify(S));}
+function save(){
+  if(!currentUser)return;
+  try{localStorage.setItem(dataKey(currentUser.id),JSON.stringify(S));}
+  catch(e){toast("Could not save — phone storage may be full");}
+}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function num(v){var n=parseFloat(v);return isNaN(n)?0:n;}
@@ -578,8 +672,17 @@ function receiveFinance(id){S.finance.forEach(function(f){if(f.id===id)f.type="i
 /* ---------- ACCOUNTS (on-device only) ---------- */
 function dataKey(id){return "slash_agency_v1:"+id;}
 function loadAccounts(){
-  try{var a=JSON.parse(localStorage.getItem(ACCOUNTS_KEY));return Array.isArray(a)?a:[];}
-  catch(e){return[];}
+  try{
+    var a=JSON.parse(localStorage.getItem(ACCOUNTS_KEY));
+    if(!Array.isArray(a))return[];
+    return a.filter(function(u){
+      return u&&typeof u==="object"&&u.id&&u.contactKey&&u.salt&&u.hash;
+    }).map(function(u){
+      return{id:str(u.id),name:str(u.name)||"Member",contact:str(u.contact),
+        contactKey:str(u.contactKey),sector:str(u.sector),salt:str(u.salt),
+        hash:str(u.hash),createdAt:str(u.createdAt)};
+    });
+  }catch(e){return[];}
 }
 function saveAccounts(a){localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(a));}
 function normalizeContact(c){
@@ -770,10 +873,122 @@ function viewProfile(){
     +stat("Accounts On This Phone",count,"core team can each sign up")
     +stat("My Clients",S.clients.length,"in my workspace")
     +'</div>'
+    +'<div class="card" style="margin-top:12px"><div class="form-title">App Update</div>'
+    +'<div class="profile-sub">Slash version '+esc(installedVersion())+' · updates come from GitHub Releases and install over this app, keeping your account and data.</div>'
+    +'<button class="btn" onclick="checkForUpdates(true)">Check for Updates</button></div>'
     +'<button class="btn" onclick="logout()">Log Out</button>'
     +'<div class="auth-note">Your account and data are stored on this phone only (no cloud/server yet). '
     +'Logging out keeps your data safe in your account on this phone.</div>';
   return h;
+}
+
+
+/* ---------- AUTO-UPDATE (GitHub Releases) ---------- */
+var APP_VERSION="1.2";
+var UPDATE_DISMISSED_KEY="slash_update_dismissed_v1";
+var pendingUpdate=null;
+function installedVersion(){
+  try{
+    if(window.SlashNative&&SlashNative.getVersionName){
+      var v=SlashNative.getVersionName();
+      if(v)return String(v);
+    }
+  }catch(e){}
+  return APP_VERSION;
+}
+function parseVersion(v){
+  var m=String(v==null?"":v).trim().replace(/^v/i,"").match(/^(\d+)(?:\.(\d+))?(?:\.(\d+))?/);
+  if(!m)return null;
+  return[parseInt(m[1],10),parseInt(m[2]||"0",10),parseInt(m[3]||"0",10)];
+}
+function compareVersions(a,b){
+  var pa=parseVersion(a),pb=parseVersion(b);
+  if(!pa||!pb)return 0;
+  for(var i=0;i<3;i++){if(pa[i]!==pb[i])return pa[i]>pb[i]?1:-1;}
+  return 0;
+}
+function checkForUpdates(manual){
+  if(manual)toast("Checking for updates…");
+  try{
+    if(window.SlashNative&&SlashNative.checkForUpdate){
+      SlashNative.checkForUpdate(!!manual);
+      return;
+    }
+  }catch(e){}
+  /* Browser fallback (also used in headless tests with mocked fetch). */
+  if(typeof fetch!=="function"){if(manual)toast("Update check is not available here");return;}
+  fetch("https://api.github.com/repos/yeasinsharkar/slash-agency-app/releases/latest",
+        {headers:{"Accept":"application/vnd.github+json"}})
+    .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
+    .then(function(rel){
+      var apkUrl="";
+      (rel.assets||[]).forEach(function(a){
+        if(!a)return;
+        if(String(a.name).toLowerCase()==="slash.apk")apkUrl=a.browser_download_url||"";
+        else if(!apkUrl&&/\.apk$/i.test(a.name||""))apkUrl=a.browser_download_url||"";
+      });
+      window.__slashUpdateResult(JSON.stringify({ok:true,manual:!!manual,
+        tag:rel.tag_name||"",name:rel.name||"",notes:rel.body||"",
+        pageUrl:rel.html_url||"",apkUrl:apkUrl}));
+    })
+    .catch(function(){
+      window.__slashUpdateResult(JSON.stringify({ok:false,manual:!!manual}));
+    });
+}
+window.__slashUpdateResult=function(payload){
+  var r;
+  try{r=typeof payload==="string"?JSON.parse(payload):payload;}catch(e){return;}
+  if(!r||typeof r!=="object")return;
+  if(!r.ok){
+    if(r.manual)toast("Could not check for updates — check internet");
+    return;
+  }
+  var latest=parseVersion(r.tag);
+  if(!latest||!r.apkUrl){
+    if(r.manual)toast("You are on the latest version ("+installedVersion()+")");
+    return;
+  }
+  if(compareVersions(r.tag,installedVersion())<=0){
+    if(r.manual)toast("You are on the latest version ("+installedVersion()+")");
+    return;
+  }
+  var dismissed=null;
+  try{dismissed=localStorage.getItem(UPDATE_DISMISSED_KEY);}catch(e){}
+  if(!r.manual&&dismissed===String(r.tag))return;
+  pendingUpdate=r;
+  showUpdateDialog(r);
+};
+function showUpdateDialog(r){
+  var notes=String(r.notes||"").trim();
+  if(notes.length>320)notes=notes.slice(0,320)+"…";
+  document.getElementById("update-root").innerHTML=
+    '<div class="update-overlay"><div class="update-sheet">'
+    +'<div class="update-mark">/</div>'
+    +'<div class="update-title">Update Available</div>'
+    +'<div class="update-sub">A new version of Slash is ready. Tap Update — Android will '
+    +'download and install it over this app. Your account and data stay safe.'
+    +(notes?"\n\n"+esc(notes):"")+'</div>'
+    +'<span class="update-ver">'+esc(installedVersion())+' → '+esc(String(r.tag).replace(/^v/i,""))+'</span>'
+    +'<button class="btn" onclick="startUpdate()">Update Now</button>'
+    +'<button class="btn ghost" onclick="dismissUpdate()">Later</button>'
+    +'</div></div>';
+}
+function startUpdate(){
+  if(!pendingUpdate||!pendingUpdate.apkUrl)return;
+  var url=pendingUpdate.apkUrl;
+  document.getElementById("update-root").innerHTML="";
+  toast("Downloading update…");
+  try{
+    if(window.SlashNative&&SlashNative.openUrl){SlashNative.openUrl(url);return;}
+  }catch(e){}
+  window.location.href=url;
+}
+function dismissUpdate(){
+  if(pendingUpdate){
+    try{localStorage.setItem(UPDATE_DISMISSED_KEY,String(pendingUpdate.tag));}catch(e){}
+  }
+  pendingUpdate=null;
+  document.getElementById("update-root").innerHTML="";
 }
 
 /* ---------- SHELL ---------- */
@@ -815,6 +1030,7 @@ function setTab(id){ui.tab=id;render();}
     }
   }
   render();
+  setTimeout(function(){checkForUpdates(false);},1200);
 })();
 </script>
 </body>

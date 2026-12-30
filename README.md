@@ -27,6 +27,12 @@ black-and-white, mobile-first app to run the agency from your phone.
 - **Work** — task board (To Do → In Progress → Done, assigned to a core
   member) and a content pipeline (Idea → In Production → Scheduled →
   Published).
+- **Auto-update** — on launch (and via **Me → Check for Updates**) the app
+  checks the latest GitHub Release of this repository; if a newer version
+  exists it offers an in-app Update button that downloads the release APK
+  and installs it over the current app, keeping accounts and data. This is
+  the only feature that uses the internet (INTERNET permission); everything
+  else works fully offline.
 - **Finance** — income, expenses, balance and pending payments
   (mark pending as received when paid).
 
