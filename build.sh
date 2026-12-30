@@ -25,7 +25,7 @@ echo "==> Linking APK"
   --manifest "$SRC/AndroidManifest.xml" \
   -A "$SRC/assets" \
   --min-sdk-version 24 --target-sdk-version 34 \
-  --version-code 3 --version-name 1.2 \
+  --version-code 4 --version-name 1.3 \
   "$BUILD/res.zip"
 
 echo "==> Compiling Java"
