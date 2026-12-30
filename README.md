@@ -13,8 +13,11 @@ black-and-white, mobile-first app to run the agency from your phone.
   phone (e.g. the 3 core team members), each with its own separate app data.
   Passwords are stored hashed (salted SHA-256), never in plain text. You stay
   logged in across restarts until you log out from the **Me** (profile) tab.
-- **Overview dashboard** — active clients, open tasks, content planned,
-  income, balance, pending payments, and platform performance at a glance.
+- **Home dashboard** — premium hero with personal greeting, key-number
+  cards (active clients, open tasks, content planned, pending payments,
+  agency balance), quick actions, today's focus (open tasks + planned
+  content), platform performance with growth, core team preview and a
+  finance snapshot.
 - **Platform categories** — Facebook, YouTube, TikTok and Instagram, each
   tracking **views, likes, comments and shares** (YouTube **subscribers**,
   followers on the others). Add page/channel accounts, record dated metric
@@ -71,10 +74,13 @@ build.sh                                  one-command APK build
 
 ## Notes
 
-- Package id: `com.slash.agency`, version 1.1 (code 2), minSdk 24,
-  targetSdk 34. Version 1.1 adds the account system (sign up / log in /
-  profile / log out, per-account data) and installs as an update over 1.0;
-  data entered in 1.0 is kept and assigned to the first account created.
+- Package id: `com.slash.agency`, version 1.2 (code 3), minSdk 24,
+  targetSdk 34. Version 1.1 added the account system (sign up / log in /
+  profile / log out, per-account data); version 1.2 redesigns the Home
+  screen (premium hero with greeting, key-number cards, quick actions,
+  today's focus, platform performance with growth, core team preview and
+  finance snapshot). Updates install over earlier versions and keep
+  accounts and data.
 - To publish updates that install over this build, keep signing with the
   same keystore. For the Play Store, create a proper release keystore and
   an AAB build.
