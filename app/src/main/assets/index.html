@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Slash</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{--bg:#000;--panel:#0d0d0d;--panel2:#161616;--line:#2a2a2a;--text:#fff;--muted:#9a9a9a;--dim:#666}
+  body{background:var(--bg);color:var(--text);font-family:Roboto,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;padding-bottom:86px}
+  header{position:sticky;top:0;z-index:20;background:rgba(0,0,0,.94);border-bottom:1px solid var(--line);padding:14px 18px 12px;display:flex;align-items:center;gap:12px}
+  .mark{width:34px;height:34px;background:#fff;color:#000;font-weight:900;font-size:26px;display:flex;align-items:center;justify-content:center;clip-path:polygon(28% 0,100% 0,72% 100%,0 100%)}
+  header h1{font-size:22px;letter-spacing:6px;font-weight:900}
+  header p{font-size:9px;letter-spacing:3px;color:var(--muted);margin-top:2px}
+  main{padding:16px;max-width:640px;margin:0 auto}
+  .hero{border:1px solid var(--line);background:#000;overflow:hidden;margin-bottom:14px}
+  .hero img{width:100%;display:block}
+  .pillars{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+  .pillars span{text-align:center;padding:10px 2px;font-size:9px;letter-spacing:2px;color:var(--muted);border-right:1px solid var(--line)}
+  .pillars span:last-child{border-right:none}
+  h2{font-size:13px;letter-spacing:3px;text-transform:uppercase;margin:22px 0 12px;display:flex;align-items:center;gap:10px}
+  h2:before{content:"";width:18px;height:10px;background:#fff;clip-path:polygon(35% 0,100% 0,65% 100%,0 100%);display:inline-block}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .card{background:var(--panel);border:1px solid var(--line);padding:16px;position:relative}
+  .card .label{font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+  .card .value{font-size:28px;font-weight:900;margin-top:6px}
+  .card .sub{font-size:11px;color:var(--dim);margin-top:4px}
+  .plat{margin-bottom:10px}
+  .plat-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .plat-name{font-size:17px;font-weight:900;letter-spacing:2px;text-transform:uppercase}
+  .badge{border:1px solid #fff;padding:3px 9px;font-size:10px;letter-spacing:2px;font-weight:700}
+  .metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}
+  .metrics div{background:var(--panel2);padding:9px 2px}
+  .metrics b{display:block;font-size:15px}
+  .metrics span{font-size:8px;letter-spacing:1px;color:var(--muted);text-transform:uppercase}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+  .chip{flex:0 0 auto;background:var(--panel);color:var(--muted);border:1px solid var(--line);padding:10px 16px;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+  .chip.on{background:#fff;color:#000;border-color:#fff}
+  form.card{margin-bottom:12px}
+  .form-title{font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:900;margin-bottom:12px}
+  label{display:block;font-size:10px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin:10px 0 5px}
+  input,select,textarea{width:100%;background:#000;border:1px solid var(--line);color:#fff;padding:12px;font-size:15px;border-radius:0;outline:none}
+  input:focus,select:focus{border-color:#fff}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  button{cursor:pointer;font-family:inherit}
+  .btn{width:100%;background:#fff;color:#000;border:none;padding:14px;font-size:13px;font-weight:900;letter-spacing:2px;text-transform:uppercase;margin-top:14px}
+  .btn:active{background:#ccc}
+  .item{background:var(--panel);border:1px solid var(--line);padding:14px;margin-bottom:10px}
+  .item-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .item-title{font-size:16px;font-weight:800}
+  .item-sub{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}
+  .del{background:none;border:1px solid var(--line);color:var(--muted);width:32px;height:32px;font-size:15px;flex:0 0 auto}
+  .status{background:#fff;color:#000;border:none;padding:6px 12px;font-size:10px;font-weight:900;letter-spacing:1px;text-transform:uppercase;margin-top:10px}
+  .status.ghost{background:none;color:var(--muted);border:1px solid var(--line)}
+  .empty{border:1px dashed var(--line);padding:26px 16px;text-align:center;color:var(--dim);font-size:13px;line-height:1.6}
+  .hist{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+  .hist-row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:5px 0;gap:8px}
+  .hist-row b{color:#fff}
+  .up{color:#fff;font-weight:700}
+  .member-num{font-size:11px;letter-spacing:3px;color:var(--muted)}
+  .avatar{width:56px;height:56px;background:#fff;color:#000;font-size:26px;font-weight:900;display:flex;align-items:center;justify-content:center;clip-path:polygon(22% 0,100% 0,78% 100%,0 100%);margin-bottom:12px}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(0,0,0,.97);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(7,1fr);padding:8px 2px calc(8px + env(safe-area-inset-bottom))}
+  nav button{background:none;border:none;color:var(--dim);font-size:9px;letter-spacing:1px;text-transform:uppercase;font-weight:700;padding:4px 0}
+  nav button .ic{display:block;font-size:19px;margin-bottom:3px;font-style:normal}
+  nav button.on{color:#fff}
+  .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:#fff;color:#000;padding:11px 20px;font-size:13px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;z-index:30;white-space:nowrap}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);margin-bottom:14px}
+  .seg button{background:var(--panel);color:var(--muted);border:none;padding:13px;font-size:12px;font-weight:900;letter-spacing:2px;text-transform:uppercase}
+  .seg button.on{background:#fff;color:#000}
+  body.auth{padding-bottom:24px}
+  body.auth nav{display:none}
+  .auth-note{color:var(--dim);font-size:12px;line-height:1.6;text-align:center;margin-top:16px}
+  .auth-error{border:1px solid #fff;background:#1a1a1a;padding:12px 14px;font-size:13px;font-weight:700;margin-bottom:14px;line-height:1.5}
+  .auth-switch{text-align:center;color:var(--muted);font-size:13px;margin-top:18px}
+  .auth-switch button{background:none;border:none;color:#fff;font-weight:900;font-size:13px;text-decoration:underline;padding:4px}
+  .btn.ghost{background:none;color:#fff;border:1px solid var(--line)}
+  .profile-head{text-align:left}
+  .profile-name{font-size:24px;font-weight:900;margin-top:4px}
+  .profile-sub{color:var(--muted);font-size:13px;margin-top:5px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <div class="mark">/</div>
+  <div><h1>SLASH</h1><p>CUT THROUGH THE NOISE.</p></div>
+</header>
+<main id="view"></main>
+<nav id="nav"></nav>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+var PLATFORMS=[
+ {id:"facebook",name:"Facebook",short:"FB",audience:"Followers"},
+ {id:"youtube",name:"YouTube",short:"YT",audience:"Subscribers"},
+ {id:"tiktok",name:"TikTok",short:"TT",audience:"Followers"},
+ {id:"instagram",name:"Instagram",short:"IG",audience:"Followers"}
+];
+var LEGACY_KEY="slash_agency_v1";
+var ACCOUNTS_KEY="slash_accounts_v1";
+var SESSION_KEY="slash_session_v1";
+function blank(){return{team:[{name:"",sector:""},{name:"",sector:""},{name:"",sector:""}],accounts:[],metrics:[],clients:[],tasks:[],content:[],finance:[]};}
+function normalizeState(x){
+  if(!x||typeof x!=="object")x=blank();
+  if(!Array.isArray(x.team)||x.team.length!==3)x.team=blank().team;
+  ["accounts","metrics","clients","tasks","content","finance"].forEach(function(k){if(!Array.isArray(x[k]))x[k]=[];});
+  return x;
+}
+var S=blank();
+var currentUser=null;
+var ui={tab:"home",platform:"facebook",work:"tasks",authMode:"signup",authError:""};
+
+function save(){if(currentUser)localStorage.setItem(dataKey(currentUser.id),JSON.stringify(S));}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function num(v){var n=parseFloat(v);return isNaN(n)?0:n;}
+function fmt(n){n=num(n);if(Math.abs(n)>=1e6)return(n/1e6).toFixed(1).replace(/\.0$/,"")+"M";if(Math.abs(n)>=1e3)return(n/1e3).toFixed(1).replace(/\.0$/,"")+"K";return String(Math.round(n));}
+function money(n){return "৳"+Math.round(num(n)).toLocaleString("en-IN");}
+function today(){return new Date().toISOString().slice(0,10);}
+function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(function(){t.classList.remove("show");},1800);}
+function plat(id){for(var i=0;i<PLATFORMS.length;i++)if(PLATFORMS[i].id===id)return PLATFORMS[i];return PLATFORMS[0];}
+function val(id){var el=document.getElementById(id);return el?el.value.trim():"";}
+
+function metricsFor(accId){return S.metrics.filter(function(m){return m.accountId===accId;}).sort(function(a,b){return a.date<b.date?-1:1;});}
+function latest(accId){var m=metricsFor(accId);return m.length?m[m.length-1]:null;}
+function totals(pid){
+  var t={views:0,likes:0,comments:0,shares:0,audience:0,accounts:0};
+  S.accounts.filter(function(a){return a.platform===pid;}).forEach(function(a){
+    t.accounts++;var m=latest(a.id);if(!m)return;
+    t.views+=num(m.views);t.likes+=num(m.likes);t.comments+=num(m.comments);t.shares+=num(m.shares);t.audience+=num(m.audience);
+  });
+  return t;
+}
+function fin(type){return S.finance.filter(function(f){return f.type===type;}).reduce(function(s,f){return s+num(f.amount);},0);}
+
+function metricCells(t,p){
+  return '<div class="metrics">'
+   +'<div><b>'+fmt(t.views)+'</b><span>Views</span></div>'
+   +'<div><b>'+fmt(t.likes)+'</b><span>Likes</span></div>'
+   +'<div><b>'+fmt(t.comments)+'</b><span>Comments</span></div>'
+   +'<div><b>'+fmt(t.shares)+'</b><span>Shares</span></div>'
+   +'<div><b>'+fmt(t.audience)+'</b><span>'+p.audience+'</span></div></div>';
+}
+function platOptions(sel){return PLATFORMS.map(function(p){return '<option value="'+p.id+'"'+(p.id===sel?" selected":"")+'>'+p.name+'</option>';}).join("");}
+
+/* ---------- HOME ---------- */
+function viewHome(){
+  var active=S.clients.filter(function(c){return c.status==="Active";}).length;
+  var open=S.tasks.filter(function(t){return t.status!=="Done";}).length;
+  var planned=S.content.filter(function(c){return c.status!=="Published";}).length;
+  var inc=fin("income"),exp=fin("expense"),pend=fin("pending");
+  var h='<div class="hero"><img src="logo.png" alt="SLASH">'
+    +'<div class="pillars"><span>INNOVATION</span><span>STRATEGY</span><span>PROGRESS</span><span>IMPACT</span></div></div>';
+  h+='<h2>Welcome, '+esc((currentUser?currentUser.name:"").split(" ")[0])+'</h2><div class="grid">'
+    +stat("Active Clients",active,S.clients.length+" total")
+    +stat("Open Tasks",open,S.tasks.length+" total")
+    +stat("Content Planned",planned,S.content.length+" total")
+    +stat("Pending Payments",money(pend),"to receive")
+    +stat("Income",money(inc),"all time")
+    +stat("Balance",money(inc-exp),"income − expenses")
+    +'</div>';
+  h+='<h2>Platform Performance</h2>';
+  PLATFORMS.forEach(function(p){
+    var t=totals(p.id);
+    h+='<div class="card plat"><div class="plat-head"><span class="plat-name">'+p.name+'</span><span class="badge">'+t.accounts+' account'+(t.accounts===1?"":"s")+'</span></div>'
+      +metricCells(t,p)+'</div>';
+  });
+  return h;
+}
+function stat(label,value,sub){return '<div class="card"><div class="label">'+label+'</div><div class="value">'+value+'</div><div class="sub">'+sub+'</div></div>';}
+
+/* ---------- SOCIAL ---------- */
+function viewSocial(){
+  var p=plat(ui.platform),t=totals(p.id);
+  var h='<h2>Platform Categories</h2><div class="chips">'
+    +PLATFORMS.map(function(x){return '<button class="chip'+(x.id===ui.platform?" on":"")+'" onclick="setPlatform(\''+x.id+'\')">'+x.name+'</button>';}).join("")
+    +'</div>';
+  h+='<div class="card plat"><div class="plat-head"><span class="plat-name">'+p.name+' Totals</span><span class="badge">'+p.short+'</span></div>'+metricCells(t,p)+'</div>';
+
+  h+='<form class="card" onsubmit="return addAccount(event)"><div class="form-title">Add '+p.name+' Account</div>'
+    +'<label>Page / Channel Name</label><input id="acc-name" placeholder="e.g. Client Page" required>'
+    +'<label>Handle / Link</label><input id="acc-handle" placeholder="@handle or URL">'
+    +'<button class="btn">Add Account</button></form>';
+
+  var accs=S.accounts.filter(function(a){return a.platform===p.id;});
+  if(!accs.length)h+='<div class="empty">No '+p.name+' accounts yet.<br>Add a page or channel above to start tracking views, likes, comments and shares.</div>';
+  accs.forEach(function(a){
+    var m=latest(a.id),hist=metricsFor(a.id).slice().reverse();
+    h+='<div class="item"><div class="item-top"><div><div class="item-title">'+esc(a.name)+'</div>'
+      +(a.handle?'<div class="item-sub">'+esc(a.handle)+'</div>':"")
+      +'</div><button class="del" onclick="delAccount(\''+a.id+'\')">✕</button></div>';
+    if(m)h+='<div style="margin-top:12px">'+metricCells(m,p)+'</div><div class="item-sub" style="margin-top:8px">Last updated '+esc(m.date)+'</div>';
+    else h+='<div class="item-sub" style="margin-top:8px">No numbers recorded yet.</div>';
+    h+='<form onsubmit="return addMetric(event,\''+a.id+'\')">'
+      +'<label>Date</label><input type="date" id="m-date-'+a.id+'" value="'+today()+'">'
+      +'<div class="row3"><div><label>Views</label><input type="number" min="0" id="m-views-'+a.id+'" placeholder="0"></div>'
+      +'<div><label>Likes</label><input type="number" min="0" id="m-likes-'+a.id+'" placeholder="0"></div>'
+      +'<div><label>Comments</label><input type="number" min="0" id="m-comments-'+a.id+'" placeholder="0"></div></div>'
+      +'<div class="row"><div><label>Shares</label><input type="number" min="0" id="m-shares-'+a.id+'" placeholder="0"></div>'
+      +'<div><label>'+p.audience+'</label><input type="number" min="0" id="m-audience-'+a.id+'" placeholder="0"></div></div>'
+      +'<button class="btn">Record Numbers</button></form>';
+    if(hist.length){
+      h+='<div class="hist">';
+      hist.forEach(function(e,i){
+        var prev=hist[i+1],growth="";
+        if(prev){var d=num(e.views)-num(prev.views);growth=' <span class="up">('+(d>=0?"+":"")+fmt(d)+' views)</span>';}
+        h+='<div class="hist-row"><span><b>'+esc(e.date)+'</b>'+growth+'</span><span>'+fmt(e.views)+' views · '+fmt(e.likes)+' likes · '+fmt(e.audience)+' '+p.audience.toLowerCase()+'</span>'
+          +'<button class="del" style="width:26px;height:26px" onclick="delMetric(\''+e.id+'\')">✕</button></div>';
+      });
+      h+='</div>';
+    }
+    h+='</div>';
+  });
+  return h;
+}
+function setPlatform(id){ui.platform=id;render();}
+function addAccount(e){e.preventDefault();var n=val("acc-name");if(!n)return false;
+  S.accounts.push({id:uid(),platform:ui.platform,name:n,handle:val("acc-handle")});save();render();toast("Account added");return false;}
+function delAccount(id){S.accounts=S.accounts.filter(function(a){return a.id!==id;});S.metrics=S.metrics.filter(function(m){return m.accountId!==id;});save();render();toast("Account removed");}
+function addMetric(e,accId){e.preventDefault();
+  S.metrics.push({id:uid(),accountId:accId,date:val("m-date-"+accId)||today(),
+    views:num(val("m-views-"+accId)),likes:num(val("m-likes-"+accId)),comments:num(val("m-comments-"+accId)),
+    shares:num(val("m-shares-"+accId)),audience:num(val("m-audience-"+accId))});
+  save();render();toast("Numbers saved");return false;}
+function delMetric(id){S.metrics=S.metrics.filter(function(m){return m.id!==id;});save();render();}
+
+/* ---------- TEAM ---------- */
+function viewTeam(){
+  var h='<h2>Core Team</h2>';
+  S.team.forEach(function(m,i){
+    var initial=(m.name||"S").trim().charAt(0).toUpperCase()||"S";
+    h+='<div class="card" style="margin-bottom:12px"><div class="avatar">'+esc(initial)+'</div>'
+      +'<div class="member-num">CORE MEMBER 0'+(i+1)+'</div>'
+      +'<label>Name</label><input id="team-name-'+i+'" value="'+esc(m.name)+'" placeholder="Member name">'
+      +'<label>Work Sector</label><input id="team-sector-'+i+'" value="'+esc(m.sector)+'" placeholder="e.g. Video Editing / Ads / Content">'
+      +'<button class="btn" onclick="saveMember('+i+')">Save Member</button></div>';
+  });
+  return h;
+}
+function saveMember(i){S.team[i]={name:val("team-name-"+i),sector:val("team-sector-"+i)};save();render();toast("Member saved");}
+function memberLabel(i){return S.team[i].name||("Core Member 0"+(i+1));}
+
+/* ---------- CLIENTS ---------- */
+function viewClients(){
+  var h='<h2>Clients</h2>'
+    +'<form class="card" onsubmit="return addClient(event)"><div class="form-title">Add Client</div>'
+    +'<label>Client / Brand Name</label><input id="cl-name" required placeholder="Brand name">'
+    +'<label>Contact</label><input id="cl-contact" placeholder="Phone / WhatsApp / Email">'
+    +'<div class="row"><div><label>Platform</label><select id="cl-platform">'+platOptions("facebook")+'</select></div>'
+    +'<div><label>Monthly Fee (৳)</label><input type="number" min="0" id="cl-monthly" placeholder="0"></div></div>'
+    +'<label>Package / Service</label><input id="cl-package" placeholder="e.g. 12 Reels + Page Management">'
+    +'<button class="btn">Add Client</button></form>';
+  if(!S.clients.length)h+='<div class="empty">No clients yet.<br>Your first agency client will appear here.</div>';
+  S.clients.forEach(function(c){
+    h+='<div class="item"><div class="item-top"><div><div class="item-title">'+esc(c.name)+'</div>'
+      +'<div class="item-sub">'+plat(c.platform).name+(c.package?" · "+esc(c.package):"")+(c.contact?"<br>"+esc(c.contact):"")
+      +(num(c.monthly)?"<br>"+money(c.monthly)+" / month":"")+'</div></div>'
+      +'<button class="del" onclick="delClient(\''+c.id+'\')">✕</button></div>'
+      +'<button class="status'+(c.status==="Active"?"":" ghost")+'" onclick="cycleClient(\''+c.id+'\')">'+esc(c.status)+'</button></div>';
+  });
+  return h;
+}
+function addClient(e){e.preventDefault();if(!val("cl-name"))return false;
+  S.clients.push({id:uid(),name:val("cl-name"),contact:val("cl-contact"),platform:val("cl-platform"),
+    monthly:num(val("cl-monthly")),package:val("cl-package"),status:"Active"});
+  save();render();toast("Client added");return false;}
+function delClient(id){S.clients=S.clients.filter(function(c){return c.id!==id;});save();render();}
+function cycleClient(id){var order=["Active","Paused","Completed"];
+  S.clients.forEach(function(c){if(c.id===id)c.status=order[(order.indexOf(c.status)+1)%order.length];});save();render();}
+
+/* ---------- WORK / CONTENT ---------- */
+function viewWork(){
+  var h='<h2>Work</h2><div class="seg">'
+    +'<button class="'+(ui.work==="tasks"?"on":"")+'" onclick="setWork(\'tasks\')">Tasks</button>'
+    +'<button class="'+(ui.work==="content"?"on":"")+'" onclick="setWork(\'content\')">Content</button></div>';
+  if(ui.work==="tasks"){
+    var opts=S.team.map(function(m,i){return '<option value="'+i+'">'+esc(memberLabel(i))+'</option>';}).join("");
+    h+='<form class="card" onsubmit="return addTask(event)"><div class="form-title">Add Task</div>'
+      +'<label>Task</label><input id="tk-title" required placeholder="What needs to be done?">'
+      +'<label>Client</label><input id="tk-client" placeholder="Client name (optional)">'
+      +'<div class="row"><div><label>Assigned To</label><select id="tk-assignee">'+opts+'</select></div>'
+      +'<div><label>Due Date</label><input type="date" id="tk-due" value="'+today()+'"></div></div>'
+      +'<button class="btn">Add Task</button></form>';
+    if(!S.tasks.length)h+='<div class="empty">No tasks yet.</div>';
+    S.tasks.slice().sort(function(a,b){return (a.status==="Done")-(b.status==="Done");}).forEach(function(t){
+      h+='<div class="item"><div class="item-top"><div><div class="item-title">'+esc(t.title)+'</div>'
+        +'<div class="item-sub">'+esc(memberLabel(num(t.assignee)))+(t.client?" · "+esc(t.client):"")+(t.due?" · Due "+esc(t.due):"")+'</div></div>'
+        +'<button class="del" onclick="delTask(\''+t.id+'\')">✕</button></div>'
+        +'<button class="status'+(t.status==="Done"?"":" ghost")+'" onclick="cycleTask(\''+t.id+'\')">'+esc(t.status)+'</button></div>';
+    });
+  }else{
+    h+='<form class="card" onsubmit="return addContent(event)"><div class="form-title">Plan Content</div>'
+      +'<label>Title / Idea</label><input id="ct-title" required placeholder="Reel / post idea">'
+      +'<label>Client</label><input id="ct-client" placeholder="Client name (optional)">'
+      +'<div class="row"><div><label>Platform</label><select id="ct-platform">'+platOptions("facebook")+'</select></div>'
+      +'<div><label>Publish Date</label><input type="date" id="ct-date" value="'+today()+'"></div></div>'
+      +'<button class="btn">Add Content</button></form>';
+    if(!S.content.length)h+='<div class="empty">No content planned yet.</div>';
+    S.content.forEach(function(c){
+      h+='<div class="item"><div class="item-top"><div><div class="item-title">'+esc(c.title)+'</div>'
+        +'<div class="item-sub">'+plat(c.platform).name+(c.client?" · "+esc(c.client):"")+(c.date?" · "+esc(c.date):"")+'</div></div>'
+        +'<button class="del" onclick="delContent(\''+c.id+'\')">✕</button></div>'
+        +'<button class="status'+(c.status==="Published"?"":" ghost")+'" onclick="cycleContent(\''+c.id+'\')">'+esc(c.status)+'</button></div>';
+    });
+  }
+  return h;
+}
+function setWork(w){ui.work=w;render();}
+function addTask(e){e.preventDefault();if(!val("tk-title"))return false;
+  S.tasks.push({id:uid(),title:val("tk-title"),client:val("tk-client"),assignee:num(val("tk-assignee")),due:val("tk-due"),status:"To Do"});
+  save();render();toast("Task added");return false;}
+function delTask(id){S.tasks=S.tasks.filter(function(t){return t.id!==id;});save();render();}
+function cycleTask(id){var o=["To Do","In Progress","Done"];
+  S.tasks.forEach(function(t){if(t.id===id)t.status=o[(o.indexOf(t.status)+1)%o.length];});save();render();}
+function addContent(e){e.preventDefault();if(!val("ct-title"))return false;
+  S.content.push({id:uid(),title:val("ct-title"),client:val("ct-client"),platform:val("ct-platform"),date:val("ct-date"),status:"Idea"});
+  save();render();toast("Content added");return false;}
+function delContent(id){S.content=S.content.filter(function(c){return c.id!==id;});save();render();}
+function cycleContent(id){var o=["Idea","In Production","Scheduled","Published"];
+  S.content.forEach(function(c){if(c.id===id)c.status=o[(o.indexOf(c.status)+1)%o.length];});save();render();}
+
+/* ---------- FINANCE ---------- */
+function viewFinance(){
+  var inc=fin("income"),exp=fin("expense"),pend=fin("pending");
+  var h='<h2>Finance</h2><div class="grid">'
+    +stat("Income",money(inc),"received")
+    +stat("Expenses",money(exp),"spent")
+    +stat("Balance",money(inc-exp),"income − expenses")
+    +stat("Pending",money(pend),"to receive")
+    +'</div>';
+  h+='<form class="card" style="margin-top:12px" onsubmit="return addFinance(event)"><div class="form-title">Add Entry</div>'
+    +'<label>Type</label><select id="fn-type"><option value="income">Income (received)</option>'
+    +'<option value="pending">Pending Payment</option><option value="expense">Expense</option></select>'
+    +'<label>Title</label><input id="fn-title" required placeholder="e.g. Client monthly fee">'
+    +'<div class="row"><div><label>Amount (৳)</label><input type="number" min="0" id="fn-amount" required placeholder="0"></div>'
+    +'<div><label>Date</label><input type="date" id="fn-date" value="'+today()+'"></div></div>'
+    +'<button class="btn">Add Entry</button></form>';
+  if(!S.finance.length)h+='<div class="empty">No finance entries yet.</div>';
+  var labels={income:"Income",expense:"Expense",pending:"Pending"};
+  S.finance.slice().reverse().forEach(function(f){
+    h+='<div class="item"><div class="item-top"><div><div class="item-title">'
+      +(f.type==="expense"?"− ":"+ ")+money(f.amount)+'</div>'
+      +'<div class="item-sub">'+esc(f.title)+' · '+labels[f.type]+(f.date?" · "+esc(f.date):"")+'</div></div>'
+      +'<button class="del" onclick="delFinance(\''+f.id+'\')">✕</button></div>'
+      +(f.type==="pending"?'<button class="status" onclick="receiveFinance(\''+f.id+'\')">Mark Received</button>':"")
+      +'</div>';
+  });
+  return h;
+}
+function addFinance(e){e.preventDefault();if(!val("fn-title"))return false;
+  S.finance.push({id:uid(),type:val("fn-type"),title:val("fn-title"),amount:num(val("fn-amount")),date:val("fn-date")});
+  save();render();toast("Entry added");return false;}
+function delFinance(id){S.finance=S.finance.filter(function(f){return f.id!==id;});save();render();}
+function receiveFinance(id){S.finance.forEach(function(f){if(f.id===id)f.type="income";});save();render();toast("Marked as received");}
+
+
+/* ---------- ACCOUNTS (on-device only) ---------- */
+function dataKey(id){return "slash_agency_v1:"+id;}
+function loadAccounts(){
+  try{var a=JSON.parse(localStorage.getItem(ACCOUNTS_KEY));return Array.isArray(a)?a:[];}
+  catch(e){return[];}
+}
+function saveAccounts(a){localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(a));}
+function normalizeContact(c){
+  c=String(c||"").trim().toLowerCase();
+  if(c.indexOf("@")>-1)return c;
+  return c.replace(/[\s\-()]/g,"");
+}
+function validContact(c){
+  if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c))return true;
+  return /^\+?\d{7,15}$/.test(c.replace(/[\s\-()]/g,""));
+}
+function findAccount(contact){
+  var key=normalizeContact(contact),accs=loadAccounts();
+  for(var i=0;i<accs.length;i++)if(accs[i].contactKey===key)return accs[i];
+  return null;
+}
+function randomSalt(){
+  var bytes=new Uint8Array(16),out="";
+  if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(bytes);
+  else for(var i=0;i<16;i++)bytes[i]=Math.floor(Math.random()*256);
+  for(var j=0;j<16;j++)out+=("0"+bytes[j].toString(16)).slice(-2);
+  return out;
+}
+/* Pure-JS SHA-256 (Web Crypto subtle is unavailable on file:// in WebView). */
+function sha256(ascii){
+  function rr(v,a){return (v>>>a)|(v<<(32-a));}
+  var maxWord=Math.pow(2,32),result="",words=[],bitLen=ascii.length*8;
+  var hash=sha256.h=sha256.h||[],k=sha256.k=sha256.k||[];
+  var primeCounter=k.length,isComposite={};
+  for(var candidate=2;primeCounter<64;candidate++){
+    if(!isComposite[candidate]){
+      for(var i=0;i<313;i+=candidate)isComposite[i]=candidate;
+      hash[primeCounter]=(Math.pow(candidate,.5)*maxWord)|0;
+      k[primeCounter++]=(Math.pow(candidate,1/3)*maxWord)|0;
+    }
+  }
+  ascii+="\x80";
+  while(ascii.length%64-56)ascii+="\x00";
+  for(var i=0;i<ascii.length;i++){
+    var j=ascii.charCodeAt(i);
+    if(j>>8)return sha256(unescape(encodeURIComponent(arguments[0])));
+    words[i>>2]|=j<<((3-i)%4)*8;
+  }
+  words[words.length]=(bitLen/maxWord)|0;
+  words[words.length]=bitLen;
+  for(var j=0;j<words.length;){
+    var w=words.slice(j,j+=16),oldHash=hash;
+    hash=hash.slice(0,8);
+    for(var i=0;i<64;i++){
+      var w15=w[i-15],w2=w[i-2];
+      var a=hash[0],e=hash[4];
+      var temp1=hash[7]
+        +(rr(e,6)^rr(e,11)^rr(e,25))
+        +((e&hash[5])^((~e)&hash[6]))
+        +k[i]
+        +(w[i]=(i<16)?w[i]:(w[i-16]
+          +(rr(w15,7)^rr(w15,18)^(w15>>>3))
+          +w[i-7]
+          +(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+      var temp2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+      hash=[(temp1+temp2)|0].concat(hash);
+      hash[4]=(hash[4]+temp1)|0;
+    }
+    for(var i=0;i<8;i++)hash[i]=(hash[i]+oldHash[i])|0;
+  }
+  for(var i=0;i<8;i++){
+    for(var j=3;j+1;j--){
+      var b=(hash[i]>>(j*8))&255;
+      result+=(b<16?"0":"")+b.toString(16);
+    }
+  }
+  return result;
+}
+function hashPassword(password,salt){
+  var h=sha256(salt+":"+password);
+  for(var i=0;i<1000;i++)h=sha256(h+":"+salt);
+  return h;
+}
+function loadUserData(){
+  try{S=normalizeState(JSON.parse(localStorage.getItem(dataKey(currentUser.id))));}
+  catch(e){S=blank();}
+}
+function startSession(user){
+  currentUser=user;
+  localStorage.setItem(SESSION_KEY,user.id);
+  loadUserData();
+  ui.tab="home";ui.authError="";
+  render();
+}
+function logout(){
+  localStorage.removeItem(SESSION_KEY);
+  currentUser=null;S=blank();
+  ui.authMode="login";ui.authError="";
+  render();
+  toast("Logged out");
+}
+function setAuthMode(mode){ui.authMode=mode;ui.authError="";render();}
+function authFail(msg){ui.authError=msg;render();return false;}
+function doSignup(e){
+  e.preventDefault();
+  var name=val("su-name"),contact=val("su-contact"),sector=val("su-sector");
+  var pass=val("su-pass"),pass2=val("su-pass2");
+  if(name.length<2)return authFail("Please enter your full name.");
+  if(!validContact(contact))return authFail("Enter a valid email address or phone number.");
+  if(!sector)return authFail("Please enter your work sector / role.");
+  if(pass.length<6)return authFail("Password must be at least 6 characters.");
+  if(pass!==pass2)return authFail("Passwords do not match. Please type the same password twice.");
+  if(findAccount(contact))return authFail("An account with this email / phone already exists. Please log in instead.");
+  var accs=loadAccounts(),firstAccount=accs.length===0;
+  var salt=randomSalt();
+  var user={id:uid(),name:name,contact:contact,contactKey:normalizeContact(contact),
+    sector:sector,salt:salt,hash:hashPassword(pass,salt),createdAt:today()};
+  accs.push(user);saveAccounts(accs);
+  /* Keep data entered in v1.0 (before accounts existed) for the first account. */
+  if(firstAccount){
+    var legacy=null;
+    try{legacy=localStorage.getItem(LEGACY_KEY);}catch(err){}
+    if(legacy&&!localStorage.getItem(dataKey(user.id))){
+      localStorage.setItem(dataKey(user.id),legacy);
+      localStorage.removeItem(LEGACY_KEY);
+    }
+  }
+  startSession(user);
+  /* Nice-to-have: claim an empty Core Team slot for the new member. */
+  var already=S.team.some(function(m){return m.name.trim().toLowerCase()===name.toLowerCase();});
+  if(!already){
+    for(var i=0;i<3;i++){
+      if(!S.team[i].name.trim()){S.team[i]={name:name,sector:sector};save();break;}
+    }
+  }
+  toast("Account created. Welcome to Slash!");
+  return false;
+}
+function doLogin(e){
+  e.preventDefault();
+  var contact=val("li-contact"),pass=val("li-pass");
+  if(!contact||!pass)return authFail("Enter your email / phone and password.");
+  var user=findAccount(contact);
+  if(!user||hashPassword(pass,user.salt)!==user.hash)
+    return authFail("Wrong email / phone or password. Please try again.");
+  startSession(user);
+  toast("Welcome back, "+user.name.split(" ")[0]+"!");
+  return false;
+}
+function viewAuth(){
+  var signup=ui.authMode==="signup";
+  var h='<div class="hero"><img src="logo.png" alt="SLASH">'
+    +'<div class="pillars"><span>INNOVATION</span><span>STRATEGY</span><span>PROGRESS</span><span>IMPACT</span></div></div>';
+  h+='<div class="seg">'
+    +'<button class="'+(signup?"on":"")+'" onclick="setAuthMode(\'signup\')">Create Account</button>'
+    +'<button class="'+(signup?"":"on")+'" onclick="setAuthMode(\'login\')">Log In</button></div>';
+  if(ui.authError)h+='<div class="auth-error">'+esc(ui.authError)+'</div>';
+  if(signup){
+    h+='<form class="card" onsubmit="return doSignup(event)"><div class="form-title">Create Your Slash Account</div>'
+      +'<label>Full Name</label><input id="su-name" autocomplete="name" placeholder="Your full name">'
+      +'<label>Email or Phone</label><input id="su-contact" autocomplete="username" placeholder="you@email.com or 01XXXXXXXXX">'
+      +'<label>Work Sector / Role</label><input id="su-sector" list="sectors" placeholder="e.g. Video Editing">'
+      +'<datalist id="sectors"><option value="Founder / Management"><option value="Video Editing">'
+      +'<option value="Content &amp; Script"><option value="Design / Graphics"><option value="Ads / Marketing">'
+      +'<option value="Page Management"><option value="Client Handling"></datalist>'
+      +'<label>Password</label><input id="su-pass" type="password" autocomplete="new-password" placeholder="At least 6 characters">'
+      +'<label>Confirm Password</label><input id="su-pass2" type="password" autocomplete="new-password" placeholder="Type password again">'
+      +'<button class="btn">Create Account</button></form>'
+      +'<div class="auth-switch">Already have an account? <button onclick="setAuthMode(\'login\')">Log In</button></div>';
+  }else{
+    h+='<form class="card" onsubmit="return doLogin(event)"><div class="form-title">Welcome Back</div>'
+      +'<label>Email or Phone</label><input id="li-contact" autocomplete="username" placeholder="you@email.com or 01XXXXXXXXX">'
+      +'<label>Password</label><input id="li-pass" type="password" autocomplete="current-password" placeholder="Your password">'
+      +'<button class="btn">Log In</button></form>'
+      +'<div class="auth-switch">New to Slash? <button onclick="setAuthMode(\'signup\')">Create Account</button></div>';
+  }
+  h+='<div class="auth-note">Accounts are stored on this phone only — there is no cloud/server yet, '
+    +'so each phone has its own accounts and data. The 3 core team members can each create '
+    +'their own account on this phone.</div>';
+  return h;
+}
+
+/* ---------- PROFILE ---------- */
+function viewProfile(){
+  var u=currentUser,initial=(u.name||"S").trim().charAt(0).toUpperCase()||"S";
+  var count=loadAccounts().length;
+  var h='<h2>My Profile</h2>'
+    +'<div class="card profile-head"><div class="avatar">'+esc(initial)+'</div>'
+    +'<div class="profile-name">'+esc(u.name)+'</div>'
+    +'<div class="profile-sub">'+esc(u.contact)+'<br>'+esc(u.sector)
+    +(u.createdAt?'<br>Member since '+esc(u.createdAt):"")+'</div></div>'
+    +'<div class="grid" style="margin-top:12px">'
+    +stat("Accounts On This Phone",count,"core team can each sign up")
+    +stat("My Clients",S.clients.length,"in my workspace")
+    +'</div>'
+    +'<button class="btn" onclick="logout()">Log Out</button>'
+    +'<div class="auth-note">Your account and data are stored on this phone only (no cloud/server yet). '
+    +'Logging out keeps your data safe in your account on this phone.</div>';
+  return h;
+}
+
+/* ---------- SHELL ---------- */
+var TABS=[
+ {id:"home",label:"Home",icon:"⌂"},
+ {id:"social",label:"Social",icon:"◈"},
+ {id:"team",label:"Team",icon:"◉"},
+ {id:"clients",label:"Clients",icon:"▣"},
+ {id:"work",label:"Work",icon:"▤"},
+ {id:"finance",label:"Finance",icon:"৳"},
+ {id:"profile",label:"Me",icon:"◎"}
+];
+function render(){
+  var v=document.getElementById("view");
+  if(!currentUser){
+    document.body.classList.add("auth");
+    v.innerHTML=viewAuth();
+    document.getElementById("nav").innerHTML="";
+    window.scrollTo(0,0);
+    return;
+  }
+  document.body.classList.remove("auth");
+  v.innerHTML=ui.tab==="home"?viewHome():ui.tab==="social"?viewSocial():ui.tab==="team"?viewTeam()
+    :ui.tab==="clients"?viewClients():ui.tab==="work"?viewWork():ui.tab==="finance"?viewFinance():viewProfile();
+  document.getElementById("nav").innerHTML=TABS.map(function(t){
+    return '<button class="'+(ui.tab===t.id?"on":"")+'" onclick="setTab(\''+t.id+'\')"><span class="ic">'+t.icon+'</span>'+t.label+'</button>';
+  }).join("");
+  window.scrollTo(0,0);
+}
+function setTab(id){ui.tab=id;render();}
+(function init(){
+  var accs=loadAccounts();
+  ui.authMode=accs.length?"login":"signup";
+  var sid=null;
+  try{sid=localStorage.getItem(SESSION_KEY);}catch(e){}
+  if(sid){
+    for(var i=0;i<accs.length;i++){
+      if(accs[i].id===sid){currentUser=accs[i];loadUserData();break;}
+    }
+  }
+  render();
+})();
+</script>
+</body>
+</html>
